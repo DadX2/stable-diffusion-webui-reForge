@@ -3,6 +3,17 @@ import gradio as gr
 from modules import scripts
 from lib_dynamic_thresholding.dynthres import DynamicThresholdingComfyNode, DynamicThresholdingSimpleComfyNode
 
+# Import preset integration
+try:
+    from preset_manager.scripts.preset_integration_dt import (
+        register_dt_component,
+        integrate_with_preset_manager
+    )
+    PRESET_SUPPORT_ENABLED = True
+except ImportError:
+    PRESET_SUPPORT_ENABLED = False
+    print("[DynamicThresholding] Preset manager not found, preset support disabled")
+
 opDynamicThresholdingNode = DynamicThresholdingComfyNode().patch
 opDynamicThresholdingSimpleNode = DynamicThresholdingSimpleComfyNode().patch
 
@@ -156,6 +167,29 @@ class DynamicThresholdingForForge(scripts.Script):
                 inputs=[simple_mode],
                 outputs=[simple_controls, advanced_controls]
             )
+
+        # Integrate with preset manager if available
+        if PRESET_SUPPORT_ENABLED:
+            try:
+                # Register all components for preset management
+                register_dt_component('enabled', enabled)
+                register_dt_component('simple_mode', simple_mode)
+                register_dt_component('mimic_scale', mimic_scale)
+                register_dt_component('threshold_percentile', threshold_percentile)
+                register_dt_component('mimic_mode', mimic_mode)
+                register_dt_component('mimic_scale_min', mimic_scale_min)
+                register_dt_component('cfg_mode', cfg_mode)
+                register_dt_component('cfg_scale_min', cfg_scale_min)
+                register_dt_component('sched_val', sched_val)
+                register_dt_component('separate_feature_channels', separate_feature_channels)
+                register_dt_component('scaling_startpoint', scaling_startpoint)
+                register_dt_component('variability_measure', variability_measure)
+                register_dt_component('interpolate_phi', interpolate_phi)
+                
+                # Initialize integration
+                integrate_with_preset_manager()
+            except Exception as e:
+                print(f"[DynamicThresholding] Error integrating with preset manager: {e}")
 
         return [enabled, simple_mode, mimic_scale, threshold_percentile, mimic_mode, mimic_scale_min, cfg_mode,
                 cfg_scale_min, sched_val, separate_feature_channels, scaling_startpoint, variability_measure,

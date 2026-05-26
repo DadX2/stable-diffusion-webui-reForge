@@ -8,6 +8,17 @@ from modules.infotext_utils import PasteField
 
 from lib_latent_modifier.sampler_mega_modifier import ModelSamplerLatentMegaModifier
 
+# Import preset integration
+try:
+    from preset_manager.scripts.preset_integration_lm import (
+        register_lm_component,
+        integrate_with_preset_manager
+    )
+    PRESET_SUPPORT_ENABLED = True
+except ImportError:
+    PRESET_SUPPORT_ENABLED = False
+    print("[LatentModifier] Preset manager not found, preset support disabled")
+
 opModelSamplerLatentMegaModifier = ModelSamplerLatentMegaModifier().mega_modify
 
 
@@ -126,6 +137,41 @@ class LatentModifierForForge(scripts.Script):
         self.paste_field_names = []
         for field in self.infotext_fields:
             self.paste_field_names.append(field.api)
+
+        # Integrate with preset manager if available
+        if PRESET_SUPPORT_ENABLED:
+            try:
+                # Register all components for preset management
+                register_lm_component('sharpness_enabled', sharpness_enabled)
+                register_lm_component('sharpness_multiplier', sharpness_multiplier)
+                register_lm_component('sharpness_method', sharpness_method)
+                register_lm_component('affect_uncond', affect_uncond)
+                register_lm_component('tone_enabled', tone_enabled)
+                register_lm_component('tonemap_multiplier', tonemap_multiplier)
+                register_lm_component('tonemap_method', tonemap_method)
+                register_lm_component('tonemap_percentile', tonemap_percentile)
+                register_lm_component('contrast_multiplier', contrast_multiplier)
+                register_lm_component('noise_enabled', noise_enabled)
+                register_lm_component('extra_noise_type', extra_noise_type)
+                register_lm_component('extra_noise_method', extra_noise_method)
+                register_lm_component('extra_noise_multiplier', extra_noise_multiplier)
+                register_lm_component('extra_noise_lowpass', extra_noise_lowpass)
+                register_lm_component('combat_method', combat_method)
+                register_lm_component('combat_cfg_drift', combat_cfg_drift)
+                register_lm_component('rescale_cfg_phi', rescale_cfg_phi)
+                register_lm_component('advanced_enabled', advanced_enabled)
+                register_lm_component('divisive_norm_size', divisive_norm_size)
+                register_lm_component('divisive_norm_multiplier', divisive_norm_multiplier)
+                register_lm_component('spectral_mod_mode', spectral_mod_mode)
+                register_lm_component('spectral_mod_percentile', spectral_mod_percentile)
+                register_lm_component('spectral_mod_multiplier', spectral_mod_multiplier)
+                register_lm_component('dynamic_enabled', dynamic_enabled)
+                register_lm_component('dyn_cfg_augmentation', dyn_cfg_augmentation)
+                
+                # Initialize integration
+                integrate_with_preset_manager()
+            except Exception as e:
+                print(f"[LatentModifier] Error integrating with preset manager: {e}")
 
         return (sharpness_enabled, sharpness_multiplier, sharpness_method, affect_uncond,
                 tone_enabled, tonemap_multiplier, tonemap_method, tonemap_percentile, contrast_multiplier,
